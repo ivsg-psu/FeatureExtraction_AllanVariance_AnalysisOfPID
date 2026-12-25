@@ -1,5 +1,5 @@
 # Work queue: AnalysisOfPID   (updated 2026-12-25)
-Next IDs: Q011 · S001 · W011 · D005 · T002 · B003 · L001 · R001
+Next IDs: Q011 · S001 · W011 · D006 · T002 · B003 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -18,7 +18,7 @@ Next IDs: Q011 · S001 · W011 · D005 · T002 · B003 · L001 · R001
 - **BreakDataIntoLaps**: the IVSG repo this one was copied from in 2023.
 
 ## Priorities
-*As of: 2026-12-25 01:00*
+*As of: 2026-12-25 01:30*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md. The order below is Claude's proposal.*
 
 ### #1 The four draft demos are clear to watch
@@ -37,28 +37,10 @@ Next IDs: Q011 · S001 · W011 · D005 · T002 · B003 · L001 · R001
 - **As of:** 2026-12-25 01:00
 - **ID:** T001
 
-### #2 The Allan variance library is installed, not copied
-*The two functions the library has are now its released files (AVAR_2026_12_25), copied from a local folder; the numbers did not change. What is left is to install the library in place of the copies. Claude did not download it, since Sean's OK came only through another session.*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** List AllanVarianceClassLibrary in `dependencies.json`, install it, and move the two copies, `fcn_AVAR_favar` and `fcn_AVAR_checkInputsToFunctions`, to `Archive/`, off the path.
-- **Why:** An installed library moves along with its releases; copies must be replaced by hand each time.
-- **How:** The library is at `https://github.com/ivsg-psu/FeatureExtraction_AllanVariance_AllanVarianceClassLibrary`, functions in `Functions`. A second release, AVAR_2026_12_25b, came out on 2026-12-25 (reported by the Kit); the installer brings the newest one, so compare its values with the copies again. The demo script installs what `dependencies.json` lists. The tests here then run with the library's versions.
-- **Then:** The two noise functions are compared with the library's `synthesize` functions.
-- **Next by:** Sean
-- **Next:** Answer Q010.
-- **Sean's part:** Light: one answer
-- **Duration:** Claude 20 min, Sean 1 min
-- **Can start:** after Q010
-- **Waits on:** Q010
-- **As of:** 2026-12-25 01:00
-- **ID:** W004
-
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q010** May Claude let the IVSG installer download two released libraries into `Utilities/` of AnalysisOfPID: AllanVarianceClassLibrary (AVAR_2026_12_25) and DebugTools, which it brings along? (A) Yes: the two copied functions here are then replaced by the library's. (B) No: copy the two function files from a local folder instead. (C) Leave the copies as they are. *(2026-12-25 01:11: the copying of B is done in the meantime, which changes nothing for A.)*
 - **Q009** Should the study's search for the best window be repeated with many draws of the noise? With 20 other draws, the window marked in the figures was best in 2, 0 and 2 of them, and plain PI control in 10 of 20 each time (saved-figures file, section 5). (A) Yes: Claude adds a new script that averages over draws, and leaves the study's scripts alone. (B) No: the note in that file is enough.
 - **Q008** What should be done about saved figures that can mislead: three whose legend names the wrong window, and older ones with another P gain or measure (saved-figures file, section 3)? (A) Leave them as the record, with that file as the explanation, and make corrected ones only for a new paper or talk. (B) Make corrected versions of all of them now, beside the old ones. (C) Make nothing new.
 - **Q007** Should Claude correct the random on/off (PRBS) input in the v3 script? One of its holds is 50 s long, though the script asks for 5 to 20 s (B001). All 22 saved PRBS figures at full length were made with this input. (A) No: keep it, with a comment in the script, so that the saved figures can still be made again. (B) Yes: new figures will differ from the saved ones.
@@ -71,7 +53,6 @@ Next IDs: Q011 · S001 · W011 · D005 · T002 · B003 · L001 · R001
 
 ### Set aside for Sean (unattended night, 2026-12-25)
 *What Claude did not do because it needs Sean.*
-- The download of the two libraries (Q010).
 - The merge of branch `claude/2026-12-25-template-and-demos`.
 
 ## Bugs (open)
@@ -86,7 +67,7 @@ Next IDs: Q011 · S001 · W011 · D005 · T002 · B003 · L001 · R001
 *Longer records of cards, by ID, when a card would grow too long.*
 - **W009**, change list, repo without template to template v1.10 (written 2026-12-25 00:40, before the changes):
   1. New `script_demo_AnalysisOfPID.m`: own header and demo list, bootstrap v1.8 verbatim (MUST 6).
-  2. New `Installer/fcn_DebugTools_autoInstallRepos.m`: verbatim copy. `dependencies.json` stays `[]` for now, so nothing is installed (Q010).
+  2. New `Installer/fcn_DebugTools_autoInstallRepos.m`: verbatim copy. `dependencies.json` was `[]` at first; since D005 it lists AllanVarianceClassLibrary.
   3. New `Functions/fcn_AnalysisOfPID_demoPanels.m`, `_demoMenu.m`, `_demoIcon.m` and their test scripts, copied and renamed.
   4. New `DemoScripts/` and `Documents/Documentation_AnalysisOfPID_DemoExplanation_<topic>.md` (W010).
   5. New `Images/README_IMAGES.md`; `Data/README_DATA.md` filled in; `.gitignore` gets `Data/answersSoFar_*.mat`.
@@ -94,6 +75,7 @@ Next IDs: Q011 · S001 · W011 · D005 · T002 · B003 · L001 · R001
   7. Not changed, and why: the four main scripts and two short scripts keep their names, `gcf`/`gca` calls and positional style (a record of finished work; the names are cited by the figures' records). No file is deleted.
 
 ## Finished (newest first)
+- 2026-12-25 W004 AllanVarianceClassLibrary is installed by the demo script (AVAR_2026_12_25b, Q010 A) and used in place of the two copies, which are in `Archive/`. Its values are identical to theirs. The two noise functions stay here, since the library does not have them; its `synthesize` functions were not compared with them.
 - 2026-12-25 W010 Four draft demos with explanation files and pictures, and the new function `fcn_AnalysisOfPID_simulateLoop` (the control loop in plain MATLAB, equal to the Simulink models). Sean's look at them is T001.
 - 2026-12-25 W009 The repo follows IVSG template v1.10 (change list in Item notes).
 - 2026-12-25 W006 What made each saved figure: the saved-figures file. The curves in the 39 `.fig` files were recomputed and matched, most to about 1 part in 10^13; in the five mean squared error figures only values of the PI curve were checked.

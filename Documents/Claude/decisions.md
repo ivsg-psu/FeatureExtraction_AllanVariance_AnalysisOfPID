@@ -37,3 +37,8 @@ Affects: W001, W002, W003, README.md.
 "A: Rename and move": the two untitled scripts get real names, the 8 figures in the repo root move to `Images/`, the `.mat` file's name is corrected; the unused `.mat` files and models stay.  ← Q004
 Why: not given.
 Affects: W006, Functions/, Images/, style_exceptions.md.
+
+## D005 · 2026-12-25 01:29 ET · Sean Brennan
+"A: Yes, download": the IVSG installer may download AllanVarianceClassLibrary and DebugTools into `Utilities/`; the library's functions replace the copies.  ← Q010
+Why: not given.
+Affects: W004, dependencies.json, Archive/, README.md, CLAUDE.md.

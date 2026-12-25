@@ -52,7 +52,7 @@ This code simulates a plant under P, PI and windowed PI control, with noise on t
 
 * MATLAB R2025b, the release the code is tested in. It needs R2021a or later.
 * For the study's main scripts: Simulink, and the Statistics and Machine Learning Toolbox. The demos need neither.
-* No other IVSG library: the Allan variance functions the code needs are included, so `dependencies.json` is empty and nothing is installed.
+* An internet connection the first time you run the demo script. It installs two IVSG libraries into a `Utilities` folder: the [Allan variance class library](https://github.com/ivsg-psu/FeatureExtraction_AllanVariance_AllanVarianceClassLibrary), listed in `dependencies.json`, and [DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools), which the installer needs. After that it also works offline.
 
 ### Installation
 
@@ -68,7 +68,7 @@ This code simulates a plant under P, PI and windowed PI control, with noise on t
    script_demo_AnalysisOfPID
    ```
 
-   It puts the repo's folders on the MATLAB path and opens a menu of short demos in its own window. Click a demo, or type its number.
+   It installs the libraries, puts the repo's folders on the MATLAB path and opens a menu of short demos in its own window. Click a demo, or type its number.
 
 3. To confirm that everything works, run the tests (see [Tests](#tests)).
 
@@ -83,7 +83,9 @@ This code simulates a plant under P, PI and windowed PI control, with noise on t
 * `Images`: the study's saved figures, as MATLAB figures (`.fig`) and as `.eps`, and the pictures the documents use.
 * `Documents`: explanations of the demos, a table of the saved figures, and notes for the people, and the AI assistant, who maintain the repo.
 * `Data`: holds no data, only a note that says so.
-* `Installer`: the standard IVSG installer. It is used only if `dependencies.json` lists libraries.
+* `Installer`: the standard IVSG installer, which the demo script uses.
+* `Utilities`: made by the installer; holds the libraries. It is not part of the repo.
+* `Archive`: old files kept for the record, not on the path.
 
 In the figure names, the numbers are the noise settings: `RW0p002WN0p0004` stands for a random walk coefficient of 0.002 and a white noise power spectral density of 0.0004. Which script and settings made each figure, and what to know before using one, is in [the saved-figures file](Documents/Documentation_AnalysisOfPID_SavedFigures.md).
 
@@ -129,12 +131,12 @@ Two short scripts are also there: `script_AVAR_analyzeNoiseIntegral` plots the A
 
 `fcn_AnalysisOfPID_demoPanels`, `fcn_AnalysisOfPID_demoMenu` and `fcn_AnalysisOfPID_demoIcon` play the demos and draw their menu. They come from the IVSG template.
 
-The next four functions are for the Allan variance. `fcn_AVAR_favar` and `fcn_AVAR_checkInputsToFunctions` are copies from the [Allan variance class library](https://github.com/ivsg-psu/FeatureExtraction_AllanVariance_AllanVarianceClassLibrary), release `AVAR_2026_12_25`, where they are maintained and tested.
+The scripts also use these functions for the Allan variance. The first two come with the installed Allan variance class library; the other two are in this repo.
 
 * `fcn_AVAR_favar`: Allan variance by a fast method, for correlation intervals of 1, 2, 4, 8, ... samples.
+* `fcn_AVAR_checkInputsToFunctions`: checks the inputs of the other three.
 * `fcn_AVAR_generateWhiteNoise`: white noise with a given power spectral density.
 * `fcn_AVAR_generateRandomWalk`: a random walk with a given coefficient.
-* `fcn_AVAR_checkInputsToFunctions`: checks the inputs of the other three.
 
 For the inputs and outputs of any function, type for example:
 
@@ -161,6 +163,8 @@ The scripts do not save anything. Save a figure by hand if you want to keep it.
 ***
 
 ## Tests
+
+After `script_demo_AnalysisOfPID` has set the path,
 
 ```matlab
 script_testAll_AnalysisOfPID

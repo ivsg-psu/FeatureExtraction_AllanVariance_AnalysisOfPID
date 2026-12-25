@@ -40,14 +40,15 @@ Run `script_demo_AnalysisOfPID` first: it sets the path. Run hidden, in a separa
 - Needs Simulink (`sim`, the `.slx` files) and the Statistics and Machine Learning Toolbox (`normrnd`, Functions/fcn_AVAR_generateWhiteNoise.m:110).
 
 ## Layout (only what differs from the profile's standard)
-- `Functions/`: 4 `fcn_AVAR_` functions, 4 main scripts, 2 short scripts, 4 `fcn_AnalysisOfPID_` functions with their tests, 2 more test scripts and the runner, 4 versions of the Simulink model, 3 `.mat` files of 74 to 76 MB (from the file list and git log --stat)
+- `Functions/`: 2 `fcn_AVAR_` functions (the noises), 4 main scripts, 2 short scripts, 4 `fcn_AnalysisOfPID_` functions with their tests, 2 more test scripts and the runner, 4 versions of the Simulink model, 3 `.mat` files of 74 to 76 MB (from the file list and git log --stat)
 - `Images/`: saved figures as `.fig` and `.eps`, plus the system drawing `pi_SystemRep` (from the file list)
 - `Data/`: no data, only a readme that says so
-- No `Utilities/`: `dependencies.json` is an empty list, so nothing is installed (Q010)
+- `Utilities/` (git-ignored): made by `script_demo_AnalysisOfPID`, which installs what `dependencies.json` lists (AllanVarianceClassLibrary) and DebugTools (D005)
+- `Archive/`: two old copies of library functions; never on the path, since a copy would hide the library's
 
 ## Single sources ("one list in one place")
-- Shared `fcn_AVAR_` functions: their home is AllanVarianceClassLibrary; the copies here follow it (D002). `fcn_AVAR_favar` and `fcn_AVAR_checkInputsToFunctions` are its release AVAR_2026_12_25, byte for byte; replace both together. The library does not have `fcn_AVAR_generateWhiteNoise` and `fcn_AVAR_generateRandomWalk`, so those stay here. Fix shared ones there, never here.
-- Input types the functions accept: `Functions/fcn_AVAR_checkInputsToFunctions.m` (from its lines 17-59)
+- Shared `fcn_AVAR_` functions: their home is AllanVarianceClassLibrary (D002), installed in `Utilities/` (D005; AVAR_2026_12_25b on 2026-12-25). The library does not have `fcn_AVAR_generateWhiteNoise` and `fcn_AVAR_generateRandomWalk`, so those stay here. Fix shared ones there, never here.
+- Input types the functions accept: `fcn_AVAR_checkInputsToFunctions`, in the installed library (from its header)
 - Plant, noise and run settings: at the top of each script, repeated in all four, no shared list (from the scripts)
 
 ## Conventions for this repo
@@ -59,7 +60,7 @@ Run `script_demo_AnalysisOfPID` first: it sets the path. Run hidden, in a separa
 
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
-- AllanVarianceClassLibrary: home of the shared `fcn_AVAR_` functions copied here (D002). Not read from here: it is not an approved folder in `CLAUDE.local.md`.
+- AllanVarianceClassLibrary: home of the shared `fcn_AVAR_` functions, installed here (D002, D005). Its own repo folder is not read from here: it is not an approved folder in `CLAUDE.local.md`.
 - FeatureExtraction_DataClean_BreakDataIntoLaps: this repo began as a copy of it; its code was removed 2024-05-19 (from git log, 503f08e), its README replaced 2026-12-25 (W001).
 
 ## Glossary
@@ -78,4 +79,3 @@ Run `script_demo_AnalysisOfPID` first: it sets the path. Run hidden, in a separa
 - No main script or function saves, deletes or downloads files (from a search); the tests write only to the temporary folder. `sim` leaves Simulink cache files in the current folder; `.gitignore` covers `slprj/` and `*.slxc`.
 - Before using a saved figure, read `Documents/Documentation_AnalysisOfPID_SavedFigures.md`, section 3: three have a legend that names the wrong window, and older ones used another P gain or another measure.
 - The best window depends on the noise that was drawn; the study uses one draw (same file, section 5).
-- When `fcn_AVAR_favar` trims data to 2^p+1 points it also replaces the caller's interval list (known in the library, fixed after AVAR_2026_12_25).

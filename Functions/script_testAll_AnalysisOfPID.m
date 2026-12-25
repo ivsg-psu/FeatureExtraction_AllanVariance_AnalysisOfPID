@@ -1,6 +1,7 @@
 % script_testAll_AnalysisOfPID.m
 % Runs every test script of this repo, one after the other, and says at the
-% end which passed. Run it with Functions as the current folder:
+% end which passed. Run script_demo_AnalysisOfPID first: it installs the
+% libraries and sets the path. Then:
 %     script_testAll_AnalysisOfPID
 % Takes about 4 minutes. Closes all figures.
 %
