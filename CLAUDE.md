@@ -17,8 +17,8 @@
 
 ## Purpose
 Simulation study of P, PI and windowed PI controllers on a FOPDT plant (parameters `A`, `tau`, `td`) with white noise and random walk on the measurement. The controllers are compared by mean squared error and by the Allan variance (AVAR) of the error, and by the area under the AVAR curve, over a range of integral window lengths. Written by Satya Prasad. (from Functions/script_comparePandWindowedPIcontrollers.m:2-6, :126-137, :391-452)
-- Who uses it now: waiting on Sean (Q001).
-- State: `README.md` describes another repo, BreakDataIntoLaps; do not rely on it (W001). Two of the four main scripts stop with an error as they stand (W002, W003; from reading, not run).
+- Who uses it now: waiting on Sean (Q005).
+- State: all four main scripts run to their end in R2025b (run 2026-12-24); for people, see `README.md`.
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).
@@ -27,18 +27,18 @@ Simulation study of P, PI and windowed PI controllers on a FOPDT plant (paramete
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-None has been run by Claude yet. `Functions/` must be the current folder or on the path; no script adds it (from a search for `addpath`).
-- Demo: none; the `script_demo_Laps` the README names was removed in 2024 (from git log, 503f08e). The nearest thing is an analysis script:
-  - `script_comparePandWindowedPIcontrollers`: sinusoid input, 20 simulations of 2^18 steps, model `mdl_FOPDTwithPIcontrolNoiseInput` (from its lines 19, 35, 42, 124)
-  - `script_comparePandWindowedPIcontrollers_v3`: PRBS input, 19 simulations of 2^18 steps, adds a "Clegg" case, model `..._v4` (from its lines 19, 38, 45, 163, 228)
-  - `script_AVAR_analyzePI` (stops at line 54, W002) and `script_AVAR_resetPI` (stops at line 455, W003)
-  - `Untitlednew.m`: AVAR of the noises and of their integrals, no Simulink (from its lines 11-42)
-- Tests: none, and no test runner (from the file list; W005).
+`Functions/` must be the current folder or on the path; the main scripts do not add it (from a search for `addpath`). Run hidden, in a separate MATLAB (skill `matlab-from-claude` §4).
+- Tests: `script_testAll_AnalysisOfPID` runs both test scripts (47 s, measured). For speed, run the two at the same time, each in its own MATLAB: `script_test_AnalysisOfPID_models` and `script_test_AnalysisOfPID_mainScripts`.
+- Demo: none. The four main scripts, with measured times:
+  - `script_comparePandWindowedPIcontrollers` (213 s): sinusoid input, 20 simulations of 2^18 steps, model `mdl_FOPDTwithPIcontrolNoiseInput` (from its lines 19, 35, 42, 124)
+  - `script_comparePandWindowedPIcontrollers_v3` (115 s): PRBS input, 19 simulations of 2^18 steps, adds a "Clegg" case, model `..._v4` (from its lines 19, 38, 45, 163, 228)
+  - `script_AVAR_analyzePI` (21 s) and `script_AVAR_resetPI` (49 s)
+  - `Untitlednew.m` (1 s): AVAR of the noises and of their integrals, no Simulink (from its lines 11-42)
 - Rebuild or batch command: none (from the file list).
 - Needs Simulink (`sim`, the `.slx` files) and the Statistics and Machine Learning Toolbox (`normrnd`, Functions/fcn_AVAR_generateWhiteNoise.m:110).
 
 ## Layout (only what differs from the profile's standard)
-- `Functions/`: 4 `fcn_AVAR_` functions, 4 analysis scripts, `Untitled.m` and `Untitlednew.m`, 4 versions of the Simulink model, 3 `.mat` files of 74 to 76 MB (from the file list and git log --stat)
+- `Functions/`: 4 `fcn_AVAR_` functions, 4 main scripts, 2 test scripts and their runner, `Untitled.m` and `Untitlednew.m`, 4 versions of the Simulink model, 3 `.mat` files of 74 to 76 MB (from the file list and git log --stat)
 - `Images/`: saved figures as `.fig` and `.eps`, plus the system drawing `pi_SystemRep` (from the file list)
 - Repo root: 8 more saved figures, `*_Tracking_Clegg` and `*_True_Clegg` (from the file list)
 - `Data/`: only an unfilled README template (from Data/README_DATA.md)
@@ -59,19 +59,22 @@ None has been run by Claude yet. `Functions/` must be the current folder or on t
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
 - AllanVarianceClassLibrary: home of the shared `fcn_AVAR_` functions copied here (D002). Not read from here: it is not an approved folder in `CLAUDE.local.md`.
-- FeatureExtraction_DataClean_BreakDataIntoLaps: this repo began as a copy of it; its code was removed 2024-05-19, its README stayed (from git log, 503f08e).
+- FeatureExtraction_DataClean_BreakDataIntoLaps: this repo began as a copy of it; its code was removed 2024-05-19 (from git log, 503f08e), its README replaced 2026-12-25 (W001).
 
 ## Glossary
 - FOPDT: first order plus dead time, a plant with gain `A`, time constant `tau`, delay `td` (the letters from the scripts; the wording is Claude's, UNCONFIRMED)
 - Windowed PI, `W_PI`, `m_i`: PI control whose integral covers a limited window of `m_i` samples (from the plot labels, script_comparePandWindowedPIcontrollers.m:427, :451)
-- True error / tracking error: `FOPDT_PIerror` / `FOPDT_PITerror`, computed in the Simulink model, which was not opened (from script_AVAR_analyzePI.m:64-69, :150-152)
+- True error (`FOPDT_PIerror`): reference minus plant output. Tracking error (`FOPDT_PITerror`): reference minus the noisy measurement of the sample before (from the Simulink models; checked by script_test_AnalysisOfPID_models)
+- Clegg PI: the integral restarts when the tracking error changes sign (from the code in model `_v4`)
 - AVAR, FAVAR: Allan variance, and the fast way to compute it for windows of 2^p samples (from fcn_AVAR_favar.m:4-7)
 - PRBS: the random on/off reference input, `flag_input = 4` (from script_..._v3.m:89-119)
 
 ## Gotchas
-- Every main script starts with `clearvars`, `close all`, `clc`: never run one in Sean's own MATLAB (from script_AVAR_analyzePI.m:10-12).
-- No script saves, deletes or downloads files (from a search of all `.m` files). `sim` leaves Simulink cache files in the current folder; `.gitignore` covers `slprj/` and `*.slxc`.
+- Every main script starts with `clearvars`, `close all`, `clc`: never run one in Sean's own MATLAB (from the top of each).
+- The models read all their variables from the base workspace, `time_period` too, whatever the input type: a missing one stops the first simulation (W003).
+- "Window" means two things: in `script_AVAR_resetPI` the whole simulation, plant included, starts again after each window; in the other scripts only the integral is windowed (from its simulation loop and the models' code).
+- The test of the main scripts changes settings by exact text (`flag_input = 5;`): after editing a settings line, run it.
+- No main script or function saves, deletes or downloads files (from a search); the tests write only to the temporary folder. `sim` leaves Simulink cache files in the current folder; `.gitignore` covers `slprj/` and `*.slxc`.
 - Saved figures were exported by hand, so which settings made each one is not recorded in code (W006).
-- All four main scripts carry the same header name, `script_comparePandWindowedPIcontrollers.m`; go by the file name (from line 1 of each).
 - `Untitled.m` works only after `script_comparePandWindowedPIcontrollers_v3`: it plots that script's `plant_error` (from Untitled.m:9).
 - When `fcn_AVAR_favar` trims data to 2^p+1 points it also replaces the caller's interval list (from fcn_AVAR_favar.m:91-96).

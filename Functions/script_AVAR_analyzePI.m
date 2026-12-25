@@ -1,10 +1,18 @@
-%%%%%%%%%%%%%%%% script_comparePandWindowedPIcontrollers.m %%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%% script_AVAR_analyzePI.m %%%%%%%%%%%%%%%%%%%%%%%%%
 %% Purpose:
-%   The purpose of this script is to demonstrate FOPDT with P, PI, and 
+%   The purpose of this script is to demonstrate FOPDT with P, PI, and
 %   Windowed PI controllers.
 %
 % Author:  Satya Prasad
 % Updated: 2025/04/19
+%
+% REVISION HISTORY:
+% 2026_12_24 - Sean Brennan (drafted with Claude)
+% - Restored the plant values A = 1, tau = 3, td = 0.65; they were commented
+%   % out, so the script stopped at the plant definition
+% - PRBS input: no longer changes number_of_time_steps after time_vector is
+%   % made, which stopped the script
+% - Header now names this file
 
 %% Prepare the workspace
 clearvars
@@ -44,9 +52,9 @@ number_of_window_lengths = numel(list_of_window_lengths);
 %% Plant definition
 h = sampling_interval; % To create discrete model (Tustin transform)
 % FOPDT parameters
-% A   = 1;
-% tau = 3;
-% td  = 0.65;
+A   = 1;
+tau = 3;
+td  = 0.65;
 % A   = 1;
 % tau = 2;
 % td  = 0.32;
@@ -82,7 +90,6 @@ for index_ic = 1:number_of_ICs
             flip_sign   = coin_toss>.95;
             total_flips = cumsum(flip_sign);
             reference_input = mod(total_flips,2)'; % Desired trajectory to be tracked
-            number_of_time_steps = 2^18;
             imin = 5*sampling_frequency;
             imax = 2*imin;
             max_flips = ceil(2*number_of_time_steps/(imin+imax));

@@ -24,3 +24,11 @@ Relayed by the Kit session's setup message (in its wording, not Sean's own words
 3. Files over 20 MB already in git stay, as recorded exceptions.  ← Kit Q324 A
 Why: not given in the message.
 Affects: CLAUDE.md, style_exceptions.md, W004.
+
+## D003 · 2026-12-24, before 11:41 PM ET · Sean Brennan
+Clicked in the Kit's chat (Kit Q325, Q326) and relayed by the Kit session, in its wording:
+1. Both goals accepted.  ← Q001 (who uses the repo stays open: Q005)
+2. A new README in the usual IVSG layout, written from the code, for Sean to review.  ← Q002
+3. Repair both scripts; `script_AVAR_analyzePI.m` uses A = 1, tau = 3, td = 0.65.  ← Q003
+Why: not given in the message.
+Affects: W001, W002, W003, README.md.
