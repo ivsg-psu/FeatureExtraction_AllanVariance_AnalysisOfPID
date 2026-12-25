@@ -13,6 +13,9 @@
 % - PRBS input: no longer changes number_of_time_steps after time_vector is
 %   % made, which stopped the script
 % - Header now names this file
+% 2026_12_25 - Sean Brennan (drafted with Claude)
+% - Figure 1: each curve is labeled by its controller or window length
+% - PRBS input: removed a leftover plot and a leftover printed sum
 
 %% Prepare the workspace
 clearvars
@@ -114,8 +117,6 @@ for index_ic = 1:number_of_ICs
                 end
                 index_prbs = index_prbs+length_of_flips(index_flip);
             end
-            plot(reference_input) 
-            sum(length_of_flips,'all')
             input_prbs        = timeseries(reference_input,time_vector);
             input_random_walk = timeseries(zeros(number_of_time_steps,1),time_vector);
         else
@@ -183,7 +184,10 @@ for index_window = 1:number_of_window_lengths
     plot(time_samples,estimated_mse(:,index_window,1))
 end
 % plot(time_samples,estimated_Tmse(:,number_of_window_lengths,1),'g')
-legend('True','Tracking','Interpreter','latex','FontSize',13)
+window_labels = compose('$m_{i} =$ %d',list_of_window_lengths);
+window_labels(0==list_of_window_lengths)    = {'P'};
+window_labels(1e30==list_of_window_lengths) = {'PI'};
+legend(window_labels,'Interpreter','latex','Location','best','FontSize',13)
 set(gca,'XScale','log','FontSize',13)
 ylabel('Mean Squared Error $[Unit^2]$','Interpreter','latex','FontSize',18)
 xlabel('$[Number \: of \: Samples]$','Interpreter','latex','FontSize',18)

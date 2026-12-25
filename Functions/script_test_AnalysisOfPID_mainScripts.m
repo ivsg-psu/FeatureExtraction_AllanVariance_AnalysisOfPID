@@ -18,6 +18,9 @@
 % 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_AnalysisOfPID_mainScripts
 %   % * First write of the script
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_AnalysisOfPID_mainScripts
+%   % * Added cases 20008 (other noise choices) and 20009 (two short scripts)
 
 %% Set up the workspace
 close all
@@ -104,7 +107,31 @@ assert(all(isfinite(results.plant_output),'all'),'Output is not finite');
 fcn_INTERNAL_checkAVAR(results.estimated_Eavar(1,end),results.plant_error(:,end));
 fprintf(1,'Case 20007 passed: comparePandWindowedPIcontrollers_v3\n');
 
+%% TEST case 20008: script_comparePandWindowedPIcontrollers, other noise choices
+for flag_noise = 0:1 % both stopped the script until 2026_12_25 (B002)
+    results = fcn_INTERNAL_runCopy('script_comparePandWindowedPIcontrollers',...
+        [short_run; {'flag_noise = 2;',sprintf('flag_noise = %d;',flag_noise)}],...
+        {'avar_noise'});
+    assert(any(results.avar_noise)==(0~=flag_noise),'Wrong noise curve');
+end
+fprintf(1,'Case 20008 passed: comparePandWindowedPIcontrollers, other noises\n');
+
+%% TEST case 20009: the two short scripts
+results = fcn_INTERNAL_runCopy('script_AVAR_analyzeNoiseIntegral',cell(0,2),{'white_noise'});
+assert(numel(results.white_noise)==2^18,'Wrong number of samples');
+% script_AVAR_plotErrorAndOutput plots results of the v3 script; small ones here
+time_vector = (0:9)';
+plant_error = ones(10,2);
+plant_output = 2*ones(10,2);
+number_of_window_lengths = 2;
+script_AVAR_plotErrorAndOutput
+figure_handle = findall(groot,'Type','figure','Number',12345);
+assert(4==numel(findall(figure_handle,'Type','line')),'Wrong number of curves');
+fprintf(1,'Case 20009 passed: the two short scripts\n');
+
 close all
+clear time_vector plant_error plant_output number_of_window_lengths figure_handle
+clear width height right bottom axis_position
 clear results steady_error one_iteration flag_input flag_noise windows difference short_run
 fprintf(1,'script_test_AnalysisOfPID_mainScripts: ALL CASES PASSED\n');
 
@@ -120,9 +147,11 @@ function results = fcn_INTERNAL_runCopy(script_name,replacements,names_to_return
 % variables are not touched, and returns the variables asked for.
 % replacements: one row per change, {text in the script, new text}
 script_text = fileread(which(script_name));
-replacements = [replacements; ...
-    {'clearvars',''; 'close all',''; [newline 'clc'],newline; ... % would clear this function
-     ',simulation_duration);',',simulation_duration,simset(''SrcWorkspace'',''current''));'}];
+if contains(script_text,'clearvars') % a main script, not a short one
+    replacements = [replacements; ...
+        {'clearvars',''; 'close all',''; [newline 'clc'],newline; ... % would clear this function
+         ',simulation_duration);',',simulation_duration,simset(''SrcWorkspace'',''current''));'}];
+end
 for index_replacement = 1:size(replacements,1)
     assert(contains(script_text,replacements{index_replacement,1}),...
         '%s no longer holds the text: %s',script_name,replacements{index_replacement,1});

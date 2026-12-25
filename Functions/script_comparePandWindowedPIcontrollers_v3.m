@@ -1,10 +1,17 @@
-%%%%%%%%%%%%%%%% script_comparePandWindowedPIcontrollers.m %%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%% script_comparePandWindowedPIcontrollers_v3.m %%%%%%%%%%%%%%%
 %% Purpose:
 %   The purpose of this script is to demonstrate FOPDT with P, PI, and 
 %   Windowed PI controllers.
 %
 % Author:  Satya Prasad
 % Updated: 2025/04/19
+%
+% REVISION HISTORY:
+% 2026_12_25 - Sean Brennan (drafted with Claude)
+% - Header now names this file
+% - Two plots used figure 100001, so the first was erased; the second is now
+%   % figure 100004
+% - The Clegg PI controller is named in the legend, not shown as m_i = -1
 
 %% Prepare the workspace
 clearvars
@@ -42,7 +49,7 @@ p = floor(log2(number_of_time_steps));
 list_of_correlation_intervals = 2.^(0:p-3)'; % List of correlation intervals
 list_of_correlation_time      = sampling_interval*list_of_correlation_intervals;
 
-list_of_window_lengths   = [0; -1; 2.^(0:p-3)'; intmax()]; % 0 for P controller and 1e30 for PI controller
+list_of_window_lengths   = [0; -1; 2.^(0:p-3)'; intmax()]; % 0 for P, -1 for Clegg PI, and intmax() for PI controller
 number_of_window_lengths = numel(list_of_window_lengths);
 
 target_points = [floor(number_of_time_steps/4), 2*floor(number_of_time_steps/4), ...
@@ -278,7 +285,7 @@ ylim([mag_lb-0.1*mag_range mag_ub+0.1*mag_range])
 
 list_of_window_lengths1 = list_of_window_lengths;
 % list_of_window_lengths1(1) = eps;
-figure(100001)
+figure(100004)
 clf
 width = 540; height = 400; right = 100; bottom = 100;
 set(gcf, 'position', [right, bottom, width, height])
@@ -317,6 +324,9 @@ for index_ic = 1:number_of_ICs
             plot(list_of_correlation_intervals,estimated_avar(:,i,index_ic),...
             'Color',custom_color_map(i,:),'Linewidth',1.2)
             legend_cell{i} = ['$m_{i} =$ ' char(jf.format(list_of_window_lengths(i)))];
+            if -1==list_of_window_lengths(i)
+                legend_cell{i} = 'Clegg PI';
+            end
         end % NOTE: END IF statement
     end % NOTE: END FOR loop 'number_of_window_lengths'
     legend(legend_cell,'NumColumns',3,'Location','best','Interpreter','latex','FontSize',13)

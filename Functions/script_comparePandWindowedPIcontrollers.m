@@ -5,6 +5,11 @@
 %
 % Author:  Satya Prasad
 % Updated: 2025/04/19
+%
+% REVISION HISTORY:
+% 2026_12_25 - Sean Brennan (drafted with Claude)
+% - The noise curve uses the noise that was simulated, so zero noise, and
+%   % white noise only, no longer stop the script
 
 %% Prepare the workspace
 clearvars
@@ -175,7 +180,7 @@ xlim([time_samples(1) time_samples(end)])
 % ylim([mag_lb-0.1*mag_range mag_ub+0.1*mag_range])
 ylim([-0.25 2])
 
-avar_noise = fcn_AVAR_favar([random_walk+white_noise; 0],list_of_correlation_intervals);
+avar_noise = fcn_AVAR_favar([measurement_noise.Data; 0],list_of_correlation_intervals);
 figure(1002)
 clf
 width = 540; height = 400; right = 100; bottom = 100;
