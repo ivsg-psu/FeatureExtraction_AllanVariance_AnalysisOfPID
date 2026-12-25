@@ -76,7 +76,7 @@ This code simulates a plant under P, PI and windowed PI control, with noise on t
 ## Repo Structure
 
 * `Functions`: the scripts, functions, Simulink models and tests, and three saved workspaces (`.mat`).
-* `Images`: saved figures, as MATLAB figures (`.fig`) and as `.eps`. Eight more are in the top folder.
+* `Images`: saved figures, as MATLAB figures (`.fig`) and as `.eps`.
 * `Data`: empty except for a template.
 * `Documents`: notes for the people, and the AI assistant, who maintain the repo.
 
@@ -97,7 +97,7 @@ Run times were measured once on a desktop PC in R2025b.
 
 The first three scripts use the model `mdl_FOPDTwithPIcontrolNoiseInput.slx`; the v3 script uses `mdl_FOPDTwithPIcontrolNoiseInput_v4.slx`. The models `_v2` and `_v3` are not used by any script.
 
-Two short scripts are also there: `Untitlednew.m` plots the AVAR of white noise, of a random walk and of their integrals. `Untitled.m` plots the results that the v3 script leaves in the workspace, so run that one first.
+Two short scripts are also there: `script_AVAR_analyzeNoiseIntegral` plots the AVAR of white noise, of a random walk and of their integrals. `script_AVAR_plotErrorAndOutput` plots the results that the v3 script leaves in the workspace, so run that one first.
 
 ***
 
@@ -129,8 +129,6 @@ power_spectral_density  = 0.0004;  % white noise [unit^2 s]
 random_walk_coefficient = 0.02;    % random walk [unit/sqrt(s)]
 number_of_time_steps    = 2^12;    % keep this a power of 2; fewer steps run faster
 ```
-
-The plots in `script_comparePandWindowedPIcontrollers` need `flag_noise = 2`.
 
 The scripts do not save anything. Save a figure by hand if you want to keep it.
 

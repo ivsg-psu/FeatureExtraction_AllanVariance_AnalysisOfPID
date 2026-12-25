@@ -32,3 +32,8 @@ Clicked in the Kit's chat (Kit Q325, Q326) and relayed by the Kit session, in it
 3. Repair both scripts; `script_AVAR_analyzePI.m` uses A = 1, tau = 3, td = 0.65.  ← Q003
 Why: not given in the message.
 Affects: W001, W002, W003, README.md.
+
+## D004 · 2026-12-25 00:08 ET · Sean Brennan
+"A: Rename and move": the two untitled scripts get real names, the 8 figures in the repo root move to `Images/`, the `.mat` file's name is corrected; the unused `.mat` files and models stay.  ← Q004
+Why: not given.
+Affects: W006, Functions/, Images/, style_exceptions.md.

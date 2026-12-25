@@ -1,4 +1,13 @@
-%% Define inputs and other 
+%%%%%%%%%%%%%%%%%%% script_AVAR_analyzeNoiseIntegral.m %%%%%%%%%%%%%%%%%%%%
+%% Purpose:
+%   Plots the Allan variance of white noise, of a random walk, and of both
+%   together, each next to the Allan variance of its integral over time.
+%
+% REVISION HISTORY:
+% 2026_12_25 - Sean Brennan (drafted with Claude)
+% - Renamed from Untitlednew.m, and wrote this header
+
+%% Define inputs and other
 power_spectral_density  = 0.0004; % [unit^2 s]
 random_walk_coefficient = 0.002; % [unit/sqrt(s)]
 
