@@ -43,7 +43,7 @@ Next IDs: Q011 · S001 · W011 · D005 · T002 · B003 · L001 · R001
 - **Goal:** G1
 - **What:** List AllanVarianceClassLibrary in `dependencies.json`, install it, and move the two copies, `fcn_AVAR_favar` and `fcn_AVAR_checkInputsToFunctions`, to `Archive/`, off the path.
 - **Why:** An installed library moves along with its releases; copies must be replaced by hand each time.
-- **How:** The library is at `https://github.com/ivsg-psu/FeatureExtraction_AllanVariance_AllanVarianceClassLibrary`, functions in `Functions`. The demo script installs what `dependencies.json` lists. The tests here then run with the library's versions.
+- **How:** The library is at `https://github.com/ivsg-psu/FeatureExtraction_AllanVariance_AllanVarianceClassLibrary`, functions in `Functions`. A second release, AVAR_2026_12_25b, came out on 2026-12-25 (reported by the Kit); the installer brings the newest one, so compare its values with the copies again. The demo script installs what `dependencies.json` lists. The tests here then run with the library's versions.
 - **Then:** The two noise functions are compared with the library's `synthesize` functions.
 - **Next by:** Sean
 - **Next:** Answer Q010.
