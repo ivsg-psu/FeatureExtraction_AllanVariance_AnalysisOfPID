@@ -1,11 +1,11 @@
-# Handoff — 2026-12-25 00:11 ET
-Was doing: second batch, done and tested: leftover files renamed and moved (Q004 A), small slips (W008), B002 fixed
-Files touched (uncommitted): none after the batch commit on `claude/2026-12-25-tidy-and-slips` (see git log)
+# Handoff — 2026-12-25 01:00 ET
+Was doing: unattended night work, done: template v1.10 (W009), four draft demos (W010), what made each saved figure (W006)
+Files touched (uncommitted): none after the commit on `claude/2026-12-25-template-and-demos` (see git log)
 Running now: nothing
-Next step: W006, the table that says which script and settings make each saved figure; start by listing the curves and labels in the .fig files
-Open questions: Q005, Q006, Q007
-Waiting on the user: merge of the branch `claude/2026-12-25-tidy-and-slips`; Q005-Q007
-Requests to other repos: REQ_AnalysisOfPID_W004 to AllanVarianceClassLibrary, no receipt yet
-Gotchas found this session: Simulink's fileGenControl changes the MATLAB path; the tests put it back
+Next step: when Sean is back, his answers to Q005-Q010; Q010 A means: list AllanVarianceClassLibrary in dependencies.json, run the demo script to install it, compare, move the two copies to Archive/ (W004)
+Open questions: Q005, Q006, Q007, Q008, Q009, Q010
+Waiting on the user: T001 (watch the four demos); the merge of the branch, which holds until Sean is back
+Requests to other repos: REQ_AnalysisOfPID_W004 to AllanVarianceClassLibrary is Done (release AVAR_2026_12_25)
+Gotchas found this session: the best window in the study depends on the noise drawn; three saved figures have a legend that names the wrong window
 Commit message ready: none
-Context not carried over: none. The .mat and .fig files were not opened.
+Context not carried over: none

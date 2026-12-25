@@ -13,12 +13,14 @@ This code simulates a plant under P, PI and windowed PI control, with noise on t
 1. [About the Project](#about-the-project)
 2. [Getting Started](#getting-started)
 3. [Repo Structure](#repo-structure)
-4. [Main Scripts](#main-scripts)
-5. [Functions](#functions)
-6. [Usage](#usage)
-7. [Tests](#tests)
-8. [License](#license)
-9. [Contact](#contact)
+4. [Demos](#demos)
+5. [Main Scripts](#main-scripts)
+6. [Functions](#functions)
+7. [Usage](#usage)
+8. [Tests](#tests)
+9. [License](#license)
+10. [Release notes](#release-notes)
+11. [Contact](#contact)
 
 ***
 
@@ -48,8 +50,9 @@ This code simulates a plant under P, PI and windowed PI control, with noise on t
 
 ### Requirements
 
-* MATLAB with Simulink and the Statistics and Machine Learning Toolbox. The code was last tested in R2025b.
-* No other IVSG library. The Allan variance functions it needs are included.
+* MATLAB R2025b, the release the code is tested in. It needs R2021a or later.
+* For the study's main scripts: Simulink, and the Statistics and Machine Learning Toolbox. The demos need neither.
+* No other IVSG library: the Allan variance functions the code needs are included, so `dependencies.json` is empty and nothing is installed.
 
 ### Installation
 
@@ -59,34 +62,49 @@ This code simulates a plant under P, PI and windowed PI control, with noise on t
    git clone https://github.com/ivsg-psu/FeatureExtraction_AllanVariance_AnalysisOfPID
    ```
 
-2. In MATLAB, make the `Functions` folder the current folder.
-
-3. Confirm that it works:
+2. In MATLAB, run the demo script in the top folder:
 
    ```matlab
-   script_testAll_AnalysisOfPID
+   script_demo_AnalysisOfPID
    ```
 
-   It takes about a minute and ends with `2 of 2 test scripts passed`.
+   It puts the repo's folders on the MATLAB path and opens a menu of short demos in its own window. Click a demo, or type its number.
 
-**Note:** the main scripts start with `clearvars`, `close all` and `clc`. Save your work before you run one.
+3. To confirm that everything works, run the tests (see [Tests](#tests)).
+
+**Note:** the study's main scripts start with `clearvars`, `close all` and `clc`. Save your work before you run one.
 
 ***
 
 ## Repo Structure
 
-* `Functions`: the scripts, functions, Simulink models and tests, and three saved workspaces (`.mat`).
-* `Images`: saved figures, as MATLAB figures (`.fig`) and as `.eps`.
-* `Data`: empty except for a template.
-* `Documents`: notes for the people, and the AI assistant, who maintain the repo.
+* `DemoScripts`: the demos that the menu runs. Each has an explanation in `Documents`.
+* `Functions`: the study's scripts, the functions, Simulink models and tests, and three saved workspaces (`.mat`).
+* `Images`: the study's saved figures, as MATLAB figures (`.fig`) and as `.eps`, and the pictures the documents use.
+* `Documents`: explanations of the demos, a table of the saved figures, and notes for the people, and the AI assistant, who maintain the repo.
+* `Data`: holds no data, only a note that says so.
+* `Installer`: the standard IVSG installer. It is used only if `dependencies.json` lists libraries.
 
-In the figure names, the numbers are the noise settings: `RW0p002WN0p0004` stands for a random walk coefficient of 0.002 and a white noise power spectral density of 0.0004.
+In the figure names, the numbers are the noise settings: `RW0p002WN0p0004` stands for a random walk coefficient of 0.002 and a white noise power spectral density of 0.0004. Which script and settings made each figure, and what to know before using one, is in [the saved-figures file](Documents/Documentation_AnalysisOfPID_SavedFigures.md).
+
+***
+
+## Demos
+
+Draft versions. Each takes under half a minute, and plays as panels you can step through.
+
+| Demo | What it shows |
+|---|---|
+| [compareControllers](Documents/Documentation_AnalysisOfPID_DemoExplanation_compareControllers.md) | P, PI and windowed PI control follow a step; the error each one leaves |
+| [slidingIntegral](Documents/Documentation_AnalysisOfPID_DemoExplanation_slidingIntegral.md) | What the integral of a windowed PI controller adds up, as an animation |
+| [cleggReset](Documents/Documentation_AnalysisOfPID_DemoExplanation_cleggReset.md) | Clegg PI control: an integral that starts again when the error changes sign |
+| [varianceOfError](Documents/Documentation_AnalysisOfPID_DemoExplanation_varianceOfError.md) | The Allan variance of the error compares the controllers when the measurement is noisy |
 
 ***
 
 ## Main Scripts
 
-Run times were measured once on a desktop PC in R2025b.
+These are the study's own scripts. Run `script_demo_AnalysisOfPID` first, so that they are on the path. Run times were measured once on a desktop PC in R2025b.
 
 | Script | What it does | Run time |
 |---|---|---|
@@ -103,7 +121,15 @@ Two short scripts are also there: `script_AVAR_analyzeNoiseIntegral` plots the A
 
 ## Functions
 
-These four functions are copies. Their home is the Allan variance class library, where they are maintained and tested.
+`fcn_AnalysisOfPID_simulateLoop` runs the whole control loop in plain MATLAB, without Simulink, and gives the same results as the Simulink models. For example, PI control (`Inf`) of the default plant following a step, plotted in figure 1:
+
+```matlab
+[plantOutput, trueError] = fcn_AnalysisOfPID_simulateLoop(ones(3000,1), zeros(3000,1), Inf, FigNum=1);
+```
+
+`fcn_AnalysisOfPID_demoPanels`, `fcn_AnalysisOfPID_demoMenu` and `fcn_AnalysisOfPID_demoIcon` play the demos and draw their menu. They come from the IVSG template.
+
+The next four functions are copies. Their home is the Allan variance class library, where they are maintained and tested.
 
 * `fcn_AVAR_favar`: Allan variance by a fast method, for correlation intervals of 1, 2, 4, 8, ... samples.
 * `fcn_AVAR_generateWhiteNoise`: white noise with a given power spectral density.
@@ -140,8 +166,9 @@ The scripts do not save anything. Save a figure by hand if you want to keep it.
 script_testAll_AnalysisOfPID
 ```
 
-runs both test scripts:
+runs all test scripts, one after the other, and ends with a line that says how many passed:
 
+* `script_test_fcn_AnalysisOfPID_...` test the functions of this repo, one script each.
 * `script_test_AnalysisOfPID_models` compares the two Simulink models that are used with the same control loop written in plain MATLAB, checks the steady error of P and PI control, and checks that one simulation does not affect the next.
 * `script_test_AnalysisOfPID_mainScripts` runs a short copy of each main script and checks its results.
 
@@ -150,6 +177,12 @@ runs both test scripts:
 ## License
 
 Distributed under the MIT License. See `LICENSE` for more information.
+
+***
+
+## Release notes
+
+No release has been made yet. The changes for the first one are listed in the revision history of `script_demo_AnalysisOfPID.m`.
 
 ***
 

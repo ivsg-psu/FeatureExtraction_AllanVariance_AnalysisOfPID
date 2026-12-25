@@ -2,7 +2,7 @@
 % Runs every test script of this repo, one after the other, and says at the
 % end which passed. Run it with Functions as the current folder:
 %     script_testAll_AnalysisOfPID
-% Takes about one and a half minutes. Closes all figures.
+% Takes about 4 minutes. Closes all figures.
 %
 % The shared fcn_AVAR_ functions are tested in their own repo,
 % AllanVarianceClassLibrary, not here.
@@ -16,6 +16,10 @@
 %   % * First write of the script
 
 fcn_INTERNAL_runTests({ ...            % EDIT HERE: the list of test scripts
+    'script_test_fcn_AnalysisOfPID_simulateLoop', ...
+    'script_test_fcn_AnalysisOfPID_demoIcon', ...
+    'script_test_fcn_AnalysisOfPID_demoPanels', ...
+    'script_test_fcn_AnalysisOfPID_demoMenu', ...
     'script_test_AnalysisOfPID_models', ...
     'script_test_AnalysisOfPID_mainScripts'});
 

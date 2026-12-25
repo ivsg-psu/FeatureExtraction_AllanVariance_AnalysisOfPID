@@ -17,6 +17,9 @@
 % 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_AnalysisOfPID_models
 %   % * First write of the script
+% 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_AnalysisOfPID_models
+%   % * The plain MATLAB loop is now the function fcn_AnalysisOfPID_simulateLoop
 
 %% Set up the workspace
 close all
@@ -79,8 +82,11 @@ settings = fcn_INTERNAL_defaultSettings(2^10);
 for window_length = list_of_window_lengths
     [output,true_error,tracking_error] = ...
         fcn_INTERNAL_simulateModel(model_name,settings,window_length);
-    [output_loop,true_error_loop,tracking_error_loop] = ...
-        fcn_INTERNAL_simulateLoop(settings,window_length);
+    window_of_loop = window_length;
+    if 1e30==window_length, window_of_loop = Inf; end % PI control
+    [output_loop,true_error_loop,tracking_error_loop] = fcn_AnalysisOfPID_simulateLoop(...
+        settings.reference,settings.noise,window_of_loop,PlantGain=settings.A,...
+        TimeConstant=settings.tau,DeadTime=settings.td,SampleTime=settings.sampling_interval);
     difference = max(abs([output-output_loop; true_error-true_error_loop; ...
                           tracking_error-tracking_error_loop]));
     assert(numel(output)==settings.number_of_time_steps,'Wrong number of samples');
@@ -129,32 +135,3 @@ Simulink.fileGenControl('setConfig','config',old_configuration);
 path(old_path); % last, since the line above also changes the path
 end % Ends fcn_INTERNAL_cleanUp
 
-function [output,true_error,tracking_error] = fcn_INTERNAL_simulateLoop(settings,window_length)
-% The control loop in plain MATLAB, one sample at a time. The controller sees
-% the measured output (plant output plus noise) of the sample before.
-N  = settings.number_of_time_steps;
-dt = settings.sampling_interval;
-b  = settings.num_plant/settings.den_plant(1);
-a  = settings.den_plant/settings.den_plant(1);
-Ki = settings.Ki*(0~=window_length);
-output = zeros(N,1); tracking_error = zeros(N,1); control = zeros(N,1);
-integral = 0; last_measurement = 0;
-for k = 1:N
-    tracking_error(k) = settings.reference(k)-last_measurement;
-    if 0<window_length && window_length<1e30 % the last window_length errors
-        integral = dt*sum(tracking_error(max(1,k-window_length):k-1));
-    elseif k>1
-        integral = integral + dt*tracking_error(k-1);
-        flag_sign_changed = (tracking_error(k-1)<0) ~= (tracking_error(k)<0);
-        if -1==window_length && flag_sign_changed
-            integral = 0;
-        end
-    end
-    control(k) = settings.Kp*tracking_error(k) + Ki*integral;
-    output(k)  = b(1)*control(k);
-    if k>1, output(k) = output(k) + b(2)*control(k-1) - a(2)*output(k-1); end
-    if k>2, output(k) = output(k) + b(3)*control(k-2) - a(3)*output(k-2); end
-    last_measurement = output(k)+settings.noise(k);
-end
-true_error = settings.reference-output;
-end % Ends fcn_INTERNAL_simulateLoop
