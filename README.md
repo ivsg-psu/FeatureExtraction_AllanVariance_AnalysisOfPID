@@ -129,7 +129,7 @@ Two short scripts are also there: `script_AVAR_analyzeNoiseIntegral` plots the A
 
 `fcn_AnalysisOfPID_demoPanels`, `fcn_AnalysisOfPID_demoMenu` and `fcn_AnalysisOfPID_demoIcon` play the demos and draw their menu. They come from the IVSG template.
 
-The next four functions are copies. Their home is the Allan variance class library, where they are maintained and tested.
+The next four functions are for the Allan variance. `fcn_AVAR_favar` and `fcn_AVAR_checkInputsToFunctions` are copies from the [Allan variance class library](https://github.com/ivsg-psu/FeatureExtraction_AllanVariance_AllanVarianceClassLibrary), release `AVAR_2026_12_25`, where they are maintained and tested.
 
 * `fcn_AVAR_favar`: Allan variance by a fast method, for correlation intervals of 1, 2, 4, 8, ... samples.
 * `fcn_AVAR_generateWhiteNoise`: white noise with a given power spectral density.

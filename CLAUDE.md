@@ -46,7 +46,7 @@ Run `script_demo_AnalysisOfPID` first: it sets the path. Run hidden, in a separa
 - No `Utilities/`: `dependencies.json` is an empty list, so nothing is installed (Q010)
 
 ## Single sources ("one list in one place")
-- Shared `fcn_AVAR_` functions: their home is AllanVarianceClassLibrary; the 4 copies here follow it (D002). Fix them there, never here.
+- Shared `fcn_AVAR_` functions: their home is AllanVarianceClassLibrary; the copies here follow it (D002). `fcn_AVAR_favar` and `fcn_AVAR_checkInputsToFunctions` are its release AVAR_2026_12_25, byte for byte; replace both together. The library does not have `fcn_AVAR_generateWhiteNoise` and `fcn_AVAR_generateRandomWalk`, so those stay here. Fix shared ones there, never here.
 - Input types the functions accept: `Functions/fcn_AVAR_checkInputsToFunctions.m` (from its lines 17-59)
 - Plant, noise and run settings: at the top of each script, repeated in all four, no shared list (from the scripts)
 
@@ -78,4 +78,4 @@ Run `script_demo_AnalysisOfPID` first: it sets the path. Run hidden, in a separa
 - No main script or function saves, deletes or downloads files (from a search); the tests write only to the temporary folder. `sim` leaves Simulink cache files in the current folder; `.gitignore` covers `slprj/` and `*.slxc`.
 - Before using a saved figure, read `Documents/Documentation_AnalysisOfPID_SavedFigures.md`, section 3: three have a legend that names the wrong window, and older ones used another P gain or another measure.
 - The best window depends on the noise that was drawn; the study uses one draw (same file, section 5).
-- When `fcn_AVAR_favar` trims data to 2^p+1 points it also replaces the caller's interval list (from fcn_AVAR_favar.m:91-96).
+- When `fcn_AVAR_favar` trims data to 2^p+1 points it also replaces the caller's interval list (known in the library, fixed after AVAR_2026_12_25).

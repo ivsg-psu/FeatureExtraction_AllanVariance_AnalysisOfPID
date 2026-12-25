@@ -19,7 +19,7 @@ function fcn_AVAR_checkInputsToFunctions(variable,variable_type_string)
 %
 %       'number': A real number.
 %
-%       'non negative': A non-negative number.
+%       'non-negative': A non-negative number.
 %
 %       'positive': A positive number.
 %
@@ -132,20 +132,11 @@ if strcmpi(variable_type_string,'number')
 end
 
 %% Non-Negative Number
-if strcmpi(variable_type_string,'non negative')
+if strcmpi(variable_type_string,'non-negative')
     % Check if the input type is 'non-negative real number'
     if ~isnumeric(variable) || ~isreal(variable) || 1~=numel(variable) ...
             || 0>variable
         error('The %s input must be a non-negative number', variable_name);
-    end
-end
-
-%% Non-Negative Integer
-if strcmpi(variable_type_string,'non negative integer')
-    % Check if the input type is 'non-negative integer'
-    if ~isnumeric(variable) || ~isreal(variable) || 1~=numel(variable) ...
-            || 0>variable || floor(variable)~=variable
-        error('The %s input must be a non-negative integer', variable_name);
     end
 end
 
@@ -170,8 +161,8 @@ end
 %% AVAR
 if strcmpi(variable_type_string,'avar')
     % Check if the input type is 'avar'
-    if ~isnumeric(variable) || ~isreal(variable) || 1~=size(variable,2) || ...
-            any(0>variable)
+    if any(~isnumeric(variable)) || any(~isreal(variable)) || ...
+            1~=size(variable,2) || any(0>variable)
         error('The %s input must be a M x 1 vector of non-negative numbers', variable_name);
     end
 end
@@ -179,8 +170,8 @@ end
 %% Correlation Time
 if strcmpi(variable_type_string,'correlation time')
     % Check if the input type is 'correlation time'
-    if ~isnumeric(variable) || ~isreal(variable) || 1~=size(variable,2) || ...
-            any(0>=variable)
+    if any(~isnumeric(variable)) || any(~isreal(variable)) || ...
+            1~=size(variable,2) || any(0>=variable)
         error('The %s input must be a M x 1 vector of increasing positive numbers', variable_name);
     end
 end
