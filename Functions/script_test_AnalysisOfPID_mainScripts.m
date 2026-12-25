@@ -21,6 +21,7 @@
 % 2026_12_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_AnalysisOfPID_mainScripts
 %   % * Added cases 20008 (other noise choices) and 20009 (two short scripts)
+%   % * Added case 20010 (script_AnalysisOfPID_averageNoiseDraws)
 
 %% Set up the workspace
 close all
@@ -129,9 +130,34 @@ figure_handle = findall(groot,'Type','figure','Number',12345);
 assert(4==numel(findall(figure_handle,'Type','line')),'Wrong number of curves');
 fprintf(1,'Case 20009 passed: the two short scripts\n');
 
+%% TEST case 20010: script_AnalysisOfPID_averageNoiseDraws, shortened
+% Its draw 0 is the study's own noise, so it must equal the v3 script, which
+% runs the Simulink model. The third setting has the plant and noise of v3.
+results = fcn_INTERNAL_runCopy('script_comparePandWindowedPIcontrollers_v3',short_run,...
+    {'estimated_avar','plant_error','FOPDT_PIinput'});
+average_results = fcn_INTERNAL_runCopy('script_AnalysisOfPID_averageNoiseDraws',...
+    {'numberOfTimeSteps    = 2^18;','numberOfTimeSteps    = 2^12;'; ...
+     'numberOfDraws        = 100;','numberOfDraws        = 4;'},{'drawResults'});
+average_results = average_results.drawResults(3);
+assert(isequal(average_results.referenceInput,results.FOPDT_PIinput(:)),'The input differs from v3');
+v3_areas  = 0.5*sum(results.estimated_avar(1:end-1,:)+results.estimated_avar(2:end,:),1);
+v3_errors = mean(results.plant_error.^2,1);
+difference = max(abs([average_results.studyAreas./v3_areas, average_results.studyMeanSquaredErrors./v3_errors]-1));
+assert(difference<1e-6,'The study''s own draw differs from v3 by %g',difference);
+% The summary, against its definition
+draw_areas = average_results.areas;
+assert(isequal(size(draw_areas),[4 numel(v3_areas)]) && 4==size(unique(draw_areas,'rows'),1),'The draws are not different');
+[~,index_best] = min(mean(draw_areas,1));
+assert(index_best==average_results.areaSummary.indexBest,'Wrong best window');
+assert(4==sum(average_results.areaSummary.timesBest),'Wrong number of best windows');
+assert(max(abs(average_results.areaSummary.abovePI-(mean(draw_areas,1)-mean(draw_areas(:,end)))))<1e-9*max(draw_areas,[],'all'),...
+    'Wrong difference to PI');
+fprintf(1,'Case 20010 passed: averageNoiseDraws, equal to v3 within %.1g\n',difference);
+
 close all
 clear time_vector plant_error plant_output number_of_window_lengths figure_handle
 clear width height right bottom axis_position
+clear average_results v3_areas v3_errors draw_areas index_best
 clear results steady_error one_iteration flag_input flag_noise windows difference short_run
 fprintf(1,'script_test_AnalysisOfPID_mainScripts: ALL CASES PASSED\n');
 

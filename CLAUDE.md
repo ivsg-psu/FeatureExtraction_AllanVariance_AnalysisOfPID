@@ -36,6 +36,7 @@ Run `script_demo_AnalysisOfPID` first: it sets the path. Run hidden, in a separa
   - `script_comparePandWindowedPIcontrollers_v3` (115 s): PRBS input, 19 simulations of 2^18 steps, adds a "Clegg" case, model `..._v4` (from its settings)
   - `script_AVAR_analyzePI` (21 s) and `script_AVAR_resetPI` (49 s)
 - Short scripts: `script_AVAR_analyzeNoiseIntegral` (1 s, no Simulink): AVAR of the noises and of their integrals. `script_AVAR_plotErrorAndOutput`: plots what the v3 script leaves in the workspace, so only after it.
+- `script_AnalysisOfPID_averageNoiseDraws` (366 s, no Simulink): the v3 comparison averaged over 100 draws of the noise (D006).
 - Rebuild or batch command: none (from the file list).
 - Needs Simulink (`sim`, the `.slx` files) and the Statistics and Machine Learning Toolbox (`normrnd`, Functions/fcn_AVAR_generateWhiteNoise.m:110).
 
@@ -78,4 +79,4 @@ Run `script_demo_AnalysisOfPID` first: it sets the path. Run hidden, in a separa
 - The test of the main scripts changes settings by exact text (`flag_input = 5;`): after editing a settings line, run it.
 - No main script or function saves, deletes or downloads files (from a search); the tests write only to the temporary folder. `sim` leaves Simulink cache files in the current folder; `.gitignore` covers `slprj/` and `*.slxc`.
 - Before using a saved figure, read `Documents/Documentation_AnalysisOfPID_SavedFigures.md`, section 3: three have a legend that names the wrong window, and older ones used another P gain or another measure.
-- The best window depends on the noise that was drawn; the study uses one draw (same file, section 5).
+- The best window depends on the noise that was drawn; the study uses one draw (same file, section 5; averages of 100 draws in 5.1).

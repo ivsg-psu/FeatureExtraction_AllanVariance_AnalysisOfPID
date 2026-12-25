@@ -1,5 +1,5 @@
 # Work queue: AnalysisOfPID   (updated 2026-12-25)
-Next IDs: Q011 · S001 · W011 · D006 · T002 · B003 · L001 · R001
+Next IDs: Q011 · S001 · W012 · D007 · T002 · B003 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -18,7 +18,7 @@ Next IDs: Q011 · S001 · W011 · D006 · T002 · B003 · L001 · R001
 - **BreakDataIntoLaps**: the IVSG repo this one was copied from in 2023.
 
 ## Priorities
-*As of: 2026-12-25 01:30*
+*As of: 2026-12-25 02:53*
 *One card per open W- or T-item, ranked in the user's order (#1 first). Status is Now, Waiting, Paused, Blocked or Someday; Next by is the user's first name, Claude, or a repo. Fields and rules: skill session-handoff, cards.md. The order below is Claude's proposal.*
 
 ### #1 The four draft demos are clear to watch
@@ -41,7 +41,6 @@ Next IDs: Q011 · S001 · W011 · D006 · T002 · B003 · L001 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- **Q009** Should the study's search for the best window be repeated with many draws of the noise? With 20 other draws, the window marked in the figures was best in 2, 0 and 2 of them, and plain PI control in 10 of 20 each time (saved-figures file, section 5). (A) Yes: Claude adds a new script that averages over draws, and leaves the study's scripts alone. (B) No: the note in that file is enough.
 - **Q008** What should be done about saved figures that can mislead: three whose legend names the wrong window, and older ones with another P gain or measure (saved-figures file, section 3)? (A) Leave them as the record, with that file as the explanation, and make corrected ones only for a new paper or talk. (B) Make corrected versions of all of them now, beside the old ones. (C) Make nothing new.
 - **Q007** Should Claude correct the random on/off (PRBS) input in the v3 script? One of its holds is 50 s long, though the script asks for 5 to 20 s (B001). All 22 saved PRBS figures at full length were made with this input. (A) No: keep it, with a comment in the script, so that the saved figures can still be made again. (B) Yes: new figures will differ from the saved ones.
 - **Q006** Which window lengths should `script_AVAR_resetPI.m` compare? As committed by its author it runs PI only, so its figures show one curve. (A) P, 1024, 4096 samples and PI, which shows all three kinds; about 5 min instead of 1 (a guess from the number of steps). (B) PI only, as now. (C) Other lengths, which Sean gives.
@@ -75,6 +74,7 @@ Next IDs: Q011 · S001 · W011 · D006 · T002 · B003 · L001 · R001
   7. Not changed, and why: the four main scripts and two short scripts keep their names, `gcf`/`gca` calls and positional style (a record of finished work; the names are cited by the figures' records). No file is deleted.
 
 ## Finished (newest first)
+- 2026-12-25 W011 (Q009 A) New script `Functions/script_AnalysisOfPID_averageNoiseDraws.m` averages the study's comparison over 100 draws of the noise. With random walk 0.002 no window is shown to beat PI control; with 0.01 windows do on average (up to 17% less area), but no single length stands out (saved-figures file, section 5.1). Guard: case 20010 of `script_test_AnalysisOfPID_mainScripts.m`.
 - 2026-12-25 W004 AllanVarianceClassLibrary is installed by the demo script (AVAR_2026_12_25b, Q010 A) and used in place of the two copies, which are in `Archive/`. Its values are identical to theirs. The two noise functions stay here, since the library does not have them; its `synthesize` functions were not compared with them.
 - 2026-12-25 W010 Four draft demos with explanation files and pictures, and the new function `fcn_AnalysisOfPID_simulateLoop` (the control loop in plain MATLAB, equal to the Simulink models). Sean's look at them is T001.
 - 2026-12-25 W009 The repo follows IVSG template v1.10 (change list in Item notes).

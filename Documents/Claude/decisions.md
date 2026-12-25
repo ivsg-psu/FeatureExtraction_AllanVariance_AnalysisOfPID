@@ -42,3 +42,8 @@ Affects: W006, Functions/, Images/, style_exceptions.md.
 "A: Yes, download": the IVSG installer may download AllanVarianceClassLibrary and DebugTools into `Utilities/`; the library's functions replace the copies.  ← Q010
 Why: not given.
 Affects: W004, dependencies.json, Archive/, README.md, CLAUDE.md.
+
+## D006 · 2026-12-25 02:43 ET · Sean Brennan
+"A: Yes, new script": a new script averages the study's comparison over many draws of the noise; the study's own scripts stay as they are.  ← Q009
+Why: not given.
+Affects: W011, Functions/script_AnalysisOfPID_averageNoiseDraws.m, the saved-figures file.

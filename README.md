@@ -117,6 +117,8 @@ These are the study's own scripts. Run `script_demo_AnalysisOfPID` first, so tha
 
 The first three scripts use the model `mdl_FOPDTwithPIcontrolNoiseInput.slx`; the v3 script uses `mdl_FOPDTwithPIcontrolNoiseInput_v4.slx`. The models `_v2` and `_v3` are not used by any script.
 
+The study's scripts use one draw of the random noise. `script_AnalysisOfPID_averageNoiseDraws`, added later, repeats the comparison of the v3 script for 100 draws and averages the results, without Simulink (about 6 min). What it shows is in [the saved-figures file](Documents/Documentation_AnalysisOfPID_SavedFigures.md), section 5.1.
+
 Two short scripts are also there: `script_AVAR_analyzeNoiseIntegral` plots the AVAR of white noise, of a random walk and of their integrals. `script_AVAR_plotErrorAndOutput` plots the results that the v3 script leaves in the workspace, so run that one first.
 
 ***

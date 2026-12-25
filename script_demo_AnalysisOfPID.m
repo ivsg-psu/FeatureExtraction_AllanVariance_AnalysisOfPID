@@ -32,6 +32,8 @@
 %   % * script_AVAR_analyzePI and script_AVAR_resetPI run again
 %   % * New function fcn_AnalysisOfPID_simulateLoop: the control loop in
 %   %   % plain MATLAB, without Simulink
+%   % * New script_AnalysisOfPID_averageNoiseDraws: the comparison of the
+%   %   % controllers averaged over many draws of the noise
 %   % * New demos (DemoScripts), tests, and README
 
 % TO-DO:
