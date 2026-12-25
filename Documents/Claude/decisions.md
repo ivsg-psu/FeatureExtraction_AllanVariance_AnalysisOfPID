@@ -1,0 +1,34 @@
+# Decisions: AnalysisOfPID
+<!-- Kit v0.9. Append-only: add entries at the bottom; never edit an old one. To change a decision, add a new entry that says "supersedes D###". Decisions in the words of the person who made them. -->
+
+## Entry format
+
+```
+## D### · YYYY-MM-DD HH:MM ET · <who decided>
+<What was decided.>  ← <Q-ID or S-ID it answers, if any>
+Why: <reason>
+Affects: <W-IDs, files, skills>
+```
+
+---
+
+## D001 · 2026-12-24 · Sean Brennan (sbrennan@psu.edu)
+Set up this repo from Claude_BrennanStarterKit with profiles core, matlab.
+Why: uniform behavior across projects.
+Affects: CLAUDE.md, .claude/, Documents/Claude/.
+
+## D002 · 2026-12-24, time not recorded here · Sean Brennan, for all AllanVariance repos
+Relayed by the Kit session's setup message (in its wording, not Sean's own words):
+1. No private files; normal reading is allowed.  ← Kit Q316 A
+2. AllanVarianceClassLibrary is the home of the shared `fcn_AVAR_` functions, and copies here follow it.  ← Kit Q322 A
+3. Files over 20 MB already in git stay, as recorded exceptions.  ← Kit Q324 A
+Why: not given in the message.
+Affects: CLAUDE.md, style_exceptions.md, W004.
+
+## D003 · 2026-12-24, before 11:41 PM ET · Sean Brennan
+Clicked in the Kit's chat (Kit Q325, Q326) and relayed by the Kit session, in its wording:
+1. Both goals accepted.  ← Q001 (who uses the repo stays open: Q005)
+2. A new README in the usual IVSG layout, written from the code, for Sean to review.  ← Q002
+3. Repair both scripts; `script_AVAR_analyzePI.m` uses A = 1, tau = 3, td = 0.65.  ← Q003
+Why: not given in the message.
+Affects: W001, W002, W003, README.md.

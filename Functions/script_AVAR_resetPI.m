@@ -1,10 +1,25 @@
-%%%%%%%%%%%%%%%% script_comparePandWindowedPIcontrollers.m %%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%% script_AVAR_resetPI.m %%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Purpose:
-%   The purpose of this script is to demonstrate FOPDT with P, PI, and 
-%   Windowed PI controllers.
+%   The purpose of this script is to demonstrate FOPDT with P, PI, and
+%   Windowed PI controllers. Here a windowed PI controller is made by
+%   starting the simulation again after every window: the integral, and also
+%   the plant output, start from the initial condition in each window.
 %
 % Author:  Satya Prasad
 % Updated: 2025/04/19
+%
+% REVISION HISTORY:
+% 2026_12_24 - Sean Brennan (drafted with Claude)
+% - Defined time_period; the model needs it for every input type, so the
+%   % script stopped at its first simulation
+% - The random walk and PRBS inputs now reach the model; they were replaced
+%   % by zeros
+% - Zero noise, and white noise only, no longer stop the script, also with
+%   % zero input
+% - A window length of 0 (P controller) is run as one simulation
+% - Plots show the windows that were simulated, each labeled by its own
+%   % window length; before, a window that was not simulated was asked for
+% - Header now names this file
 
 %% Prepare the workspace
 clearvars
@@ -21,7 +36,7 @@ flag_input = 5;
 flag_noise = 2;
 
 number_of_iterations = 100;
-
+time_period = 30; % Period of the square and sinusoid inputs [second]
 % Noise parameters
 power_spectral_density  = 0.0004; % [unit^2 s]
 random_walk_coefficient = 0.2; % [unit/sqrt(s)]
@@ -66,6 +81,8 @@ time_samples    = (1:number_of_time_steps)';
 % Initialize variables to store MSE and AVAR
 mat_plant_output = zeros(number_of_time_steps,number_of_window_lengths,number_of_ICs);
 estimated_MSE   = zeros(number_of_time_steps,number_of_window_lengths,number_of_ICs);
+% Reference input that the model used, for the plots
+mat_reference_input = zeros(number_of_time_steps,number_of_window_lengths,number_of_ICs);
 % AVAR of actual error
 estimated_AVAR  = zeros(p-2,number_of_window_lengths,number_of_ICs);
 % AVAR of tracking error
@@ -77,19 +94,17 @@ for index_ic = 1:number_of_ICs
         if 1==flag_input % Random walk as reference input
             random_walk = fcn_AVAR_generateRandomWalk(random_walk_coefficient,...
                 sampling_frequency,number_of_time_steps); % Random walk
-            random_walk = random_walk - random_walk(1);
-            input_random_walk = timeseries(random_walk,time_vector);
-            input_prbs        = timeseries(zeros(number_of_time_steps,1),time_vector);
+            reference_random_walk = random_walk - random_walk(1);
+            reference_prbs        = zeros(number_of_time_steps,1);
         elseif 4==flag_input % PRBS as reference input
             coin_toss   = rand(number_of_time_steps,1)';
             flip_sign   = coin_toss>.95;
             total_flips = cumsum(flip_sign);
-            reference_input = mod(total_flips,2)'; % Desired trajectory to be tracked
-            input_prbs        = timeseries(reference_input,time_vector);
-            input_random_walk = timeseries(zeros(number_of_time_steps,1),time_vector);
-        else
-            input_random_walk = timeseries(zeros(number_of_time_steps,1),time_vector);
-            input_prbs        = timeseries(zeros(number_of_time_steps,1),time_vector);
+            reference_prbs        = mod(total_flips,2)'; % Desired trajectory to be tracked
+            reference_random_walk = zeros(number_of_time_steps,1);
+        else % The model makes the other inputs itself
+            reference_random_walk = zeros(number_of_time_steps,1);
+            reference_prbs        = zeros(number_of_time_steps,1);
         end % NOTE: END IF statement 'flag_input'
         
         if 0==flag_noise % Zero noise
@@ -122,43 +137,31 @@ for index_ic = 1:number_of_ICs
             tracking_error = NaN(number_of_time_steps,1);
             plant_output   = NaN(number_of_time_steps,1);
             actual_error   = NaN(number_of_time_steps,1);
-            if window_length==1e30
-                number_of_resets    = 1;
-                simulation_duration = (number_of_time_steps-1)*sampling_interval;
-                time_vector = sampling_interval*(0:number_of_time_steps-1)';
-            else
-                number_of_resets    = number_of_time_steps/window_length;
-                simulation_duration = (window_length-1)*sampling_interval;
-                time_vector = sampling_interval*(0:window_length-1)';
+            used_reference = NaN(number_of_time_steps,1);
+            if 0==window_length || 1e30==window_length % P or PI: one simulation
+                steps_per_reset = number_of_time_steps;
+            else % Windowed PI: one simulation per window
+                steps_per_reset = window_length;
             end
-            
+            number_of_resets    = number_of_time_steps/steps_per_reset;
+            simulation_duration = (steps_per_reset-1)*sampling_interval;
+            reset_time_vector   = sampling_interval*(0:steps_per_reset-1)';
+
             for index_reset = 1:number_of_resets
-                if window_length==1e30
-                    input_random_walk = timeseries(zeros(number_of_time_steps,1),time_vector);
-                    input_prbs        = timeseries(zeros(number_of_time_steps,1),time_vector);
-                    measurement_noise = timeseries(white_noise+random_walk-random_walk(1),time_vector);
-                else
-                    input_random_walk = timeseries(zeros(window_length,1),time_vector);
-                    input_prbs        = timeseries(zeros(window_length,1),time_vector);
-                    measurement_noise = ...
-                        timeseries(white_noise((index_reset-1)*window_length+1:index_reset*window_length)+...
-                                   random_walk((index_reset-1)*window_length+1:index_reset*window_length)-...
-                                   random_walk((index_reset-1)*window_length+1),...
-                                   time_vector);
-                end
-                
+                % Samples of the full signals that belong to this simulation
+                rows = (index_reset-1)*steps_per_reset+1:index_reset*steps_per_reset;
+                input_random_walk = timeseries(reference_random_walk(rows),reset_time_vector);
+                input_prbs        = timeseries(reference_prbs(rows),reset_time_vector);
+                measurement_noise = timeseries(meas_white_noise(rows)+meas_random_walk(rows)-...
+                                               meas_random_walk(rows(1)),reset_time_vector);
+
                 %% Run the simulation
                 clear persistent
                 sim('mdl_FOPDTwithPIcontrolNoiseInput',simulation_duration);
-                if window_length==1e30
-                    tracking_error = FOPDT_PITerror;
-                    plant_output   = FOPDT_PIoutput;
-                    actual_error   = FOPDT_PIerror;
-                else
-                    tracking_error((index_reset-1)*window_length+1:index_reset*window_length) = FOPDT_PITerror;
-                    plant_output((index_reset-1)*window_length+1:index_reset*window_length)   = FOPDT_PIoutput;
-                    actual_error((index_reset-1)*window_length+1:index_reset*window_length)   = FOPDT_PIerror;
-                end
+                tracking_error(rows) = FOPDT_PITerror;
+                plant_output(rows)   = FOPDT_PIoutput;
+                actual_error(rows)   = FOPDT_PIerror;
+                used_reference(rows) = FOPDT_PIinput;
             end % NOTE: END FOR loop 'number_of_resets'
             
             %% Estimate MSE and AVAR
@@ -166,6 +169,7 @@ for index_ic = 1:number_of_ICs
                 actual_error.^2;
             if 1==index_iter
                 mat_plant_output(:,index_window,index_ic) = plant_output;
+                mat_reference_input(:,index_window,index_ic) = used_reference;
                 estimated_AVAR(:,index_window,index_ic)   = ...
                     fcn_AVAR_favar([actual_error; 0],list_of_correlation_intervals);
                 estimated_AVART(:,index_window,index_ic)  = ...
@@ -191,38 +195,50 @@ ylabel('Output $[Unit]$','Interpreter','latex','FontSize',18)
 xlabel('Time $[s]$','Interpreter','latex','FontSize',18)
 
 %% MSE of P and PI controllers
-mag_lb    = min(estimated_MSE(:,[1,number_of_window_lengths],1),[],'all');
-mag_ub    = max(estimated_MSE(:,[1,number_of_window_lengths],1),[],'all');
-mag_range = mag_ub-mag_lb;
-figure(02)
-clf
-width = 540; height = 400; right = 100; bottom = 100;
-set(gcf, 'position', [right, bottom, width, height])
-hold on
-grid on
-plot(time_samples,estimated_MSE(:,1,1),'g')
-plot(time_samples,estimated_MSE(:,number_of_window_lengths,1),'r')
-legend('P','PI','Interpreter','latex','Location','best','FontSize',13)
-set(gca,'XScale','log','FontSize',13)
-ylabel('Mean Squared Error $[Unit^2]$','Interpreter','latex','FontSize',18)
-xlabel('$[Number \: of \: Samples]$','Interpreter','latex','FontSize',18)
-xlim([time_samples(1) time_samples(end)])
-ylim([mag_lb-0.1*mag_range mag_ub+0.1*mag_range])
+% Each controller has the same color and label in all plots below
+window_colors = fcn_INTERNAL_colorWindows(list_of_window_lengths);
+window_labels = fcn_INTERNAL_labelWindows(list_of_window_lengths);
 
-figure(1002)
-clf
+mag_lb    = min(estimated_MSE(:,:,1),[],'all');
+mag_ub    = max(estimated_MSE(:,:,1),[],'all');
+mag_range = mag_ub-mag_lb;
+fig_handle = figure(02);
+clf(fig_handle)
 width = 540; height = 400; right = 100; bottom = 100;
-set(gcf, 'position', [right, bottom, width, height])
-hold on
-grid on
-plot(list_of_correlation_intervals,estimated_AVAR(:,1,1),'b')
-plot(list_of_correlation_intervals,estimated_AVART(:,1,1),'g')
-plot(list_of_correlation_intervals,estimated_AVAR(:,number_of_window_lengths,1),'r--')
-plot(list_of_correlation_intervals,estimated_AVART(:,number_of_window_lengths,1),'k--')
-legend('P','P T','PI','PI T','Interpreter','latex','Location','best','FontSize',13)
-set(gca,'XScale','log','Xtick',[1e0 1e2 1e4],'YScale','log','FontSize',13)
-ylabel('Allan Variance $[Unit^2]$','Interpreter','latex','FontSize',18)
-xlabel('Correlation Interval $[Number \: of \: Samples]$','Interpreter','latex','FontSize',18)
+set(fig_handle, 'position', [right, bottom, width, height])
+axes_handle = axes(fig_handle);
+hold(axes_handle,'on')
+grid(axes_handle,'on')
+for index_window = 1:number_of_window_lengths
+    plot(axes_handle,time_samples,estimated_MSE(:,index_window,1),...
+        'Color',window_colors(index_window,:),'DisplayName',window_labels{index_window})
+end % NOTE: END FOR loop 'number_of_window_lengths'
+legend(axes_handle,'Interpreter','latex','Location','best','FontSize',13)
+set(axes_handle,'XScale','log','FontSize',13)
+ylabel(axes_handle,'Mean Squared Error $[Unit^2]$','Interpreter','latex','FontSize',18)
+xlabel(axes_handle,'$[Number \: of \: Samples]$','Interpreter','latex','FontSize',18)
+xlim(axes_handle,[time_samples(1) time_samples(end)])
+if 0<mag_range % It is 0 with zero input and zero noise
+    ylim(axes_handle,[mag_lb-0.1*mag_range mag_ub+0.1*mag_range])
+end
+
+fig_handle = figure(1002);
+clf(fig_handle)
+width = 540; height = 400; right = 100; bottom = 100;
+set(fig_handle, 'position', [right, bottom, width, height])
+axes_handle = axes(fig_handle);
+hold(axes_handle,'on')
+grid(axes_handle,'on')
+for index_window = 1:number_of_window_lengths % 'T' marks the tracking error
+    plot(axes_handle,list_of_correlation_intervals,estimated_AVAR(:,index_window,1),...
+        'Color',window_colors(index_window,:),'DisplayName',window_labels{index_window})
+    plot(axes_handle,list_of_correlation_intervals,estimated_AVART(:,index_window,1),'--',...
+        'Color',window_colors(index_window,:),'DisplayName',[window_labels{index_window} ' T'])
+end % NOTE: END FOR loop 'number_of_window_lengths'
+legend(axes_handle,'Interpreter','latex','Location','best','FontSize',13)
+set(axes_handle,'XScale','log','Xtick',[1e0 1e2 1e4],'YScale','log','FontSize',13)
+ylabel(axes_handle,'Allan Variance $[Unit^2]$','Interpreter','latex','FontSize',18)
+xlabel(axes_handle,'Correlation Interval $[Number \: of \: Samples]$','Interpreter','latex','FontSize',18)
 
 %% Area under the AVAR curve of error for P, Windowed PI, and PI controllers
 % default_color_map = jet(256);
@@ -419,88 +435,90 @@ xlabel('Correlation Interval $[Number \: of \: Samples]$','Interpreter','latex',
 % xlim([2500 2550])
 
 %% Area under the AVAR curve of error for P, Windowed PI, and PI controllers
-windows_to_plot = [4, 1e30];
-number_of_windows_to_plot = numel(windows_to_plot);
-default_color_map = jet(256);
-custom_color_map  = {'b','#FF8800','c','#8000FF','m','g'};%{'g','y','m','#FF8800','b'};
-legend_cell       = cell(number_of_windows_to_plot,1);
-jf = java.text.DecimalFormat; % To add comma to numbers
+% Every simulated window is shown; the last window's reference input is drawn
+is_P_window  = 0==list_of_window_lengths;
+is_PI_window = 1e30==list_of_window_lengths;
+is_windowed  = ~is_P_window & ~is_PI_window;
+area_of_AVAR = 0.5*sum(estimated_AVAR(1:p-3,:,:)+estimated_AVAR(2:p-2,:,:),1);
 for index_ic = 1:number_of_ICs
-    figure(3+2*number_of_ICs+index_ic)
-    clf
+    fig_handle = figure(3+2*number_of_ICs+index_ic);
+    clf(fig_handle)
     width = 1501.8+42.5; height = 400; right = 100; bottom = 100;
-    set(gcf, 'position', [right, bottom, width, height])
-    subplot(1,3,1)
-    axis_position = [85/width, 0.1567, 415.6/width, 0.7683];
-    hold on
-    grid on
-    for i = 1:number_of_windows_to_plot
-        index_window = find(list_of_window_lengths==windows_to_plot(i));
-        if 1==mod(i,2)
-            line_style = "--";
-        elseif 0==mod(i,2)
-            line_style = "-";
-        end % NOTE: END IF statement
-        
-        if index_window==1
-            plot(list_of_correlation_intervals,estimated_AVAR(:,index_window,index_ic),...
-                line_style,'Color','k','Linewidth',1.8)
-            legend_cell{i} = 'P';
-        elseif index_window==number_of_window_lengths
-            plot(list_of_correlation_intervals,estimated_AVAR(:,index_window,index_ic),...
-                line_style,'Color','r','Linewidth',1.8)
-            legend_cell{i} = 'PI';
-        else
-            plot(list_of_correlation_intervals,estimated_AVAR(:,index_window,index_ic),...
-                line_style,'Color',custom_color_map{i-1},'Linewidth',1.2)
-            legend_cell{i} = ['$W_{PI}, m_{i} =$ ' char(jf.format(list_of_window_lengths(index_window)))];
-        end % NOTE: END IF statement
-    end % NOTE: END FOR loop 'number_of_window_lengths'
-    legend(legend_cell,'NumColumns',3,'Location','best','Interpreter','latex','FontSize',13)
-    set(gca,'Position',axis_position,'XScale','log','Xtick',[1e0 1e2 1e4],'YScale','log','FontSize',13)
-    ylabel('Allan Variance $[Unit^2]$','Interpreter','latex','FontSize',18)
-    xlabel('Correlation Interval $[Number \: of \: Samples]$','Interpreter','latex','FontSize',18)
-    title('$(a)$','Interpreter','latex','FontSize',18)
-%     ylim([1e-7 1e-2])
-    
-    subplot(1,3,2)
-    axis_position = [(85+85+415.584)/width, 0.1567, 415.6/width, 0.7683];
-    hold on
-    grid on
-    yline(0.5*(sum(estimated_AVAR(1:p-3,1,index_ic) + ...
-                   estimated_AVAR(2:p-2,1,index_ic))),'k--','Linewidth',1.5);
-    yline(0.5*(sum(estimated_AVAR(1:p-3,number_of_window_lengths,index_ic) + ...
-                   estimated_AVAR(2:p-2,number_of_window_lengths,index_ic))),'r--','Linewidth',1.5);
-    plot(list_of_window_lengths(2:end-1),...
-         0.5*(sum(estimated_AVAR(1:p-3,2:number_of_window_lengths-1,index_ic) + ...
-                  estimated_AVAR(2:p-2,2:number_of_window_lengths-1,index_ic),1)),'g','Linewidth',1.5)
-    legend('P','PI','Windowed PI','Interpreter','latex','Location','best','FontSize',13)
-    set(gca,'Position',axis_position,'XScale','log','Xtick',[1e0 1e2 1e4],'FontSize',13)
-    ylabel('Area of AVAR $[Unit^2]$','Interpreter','latex','FontSize',18)
-    xlabel('Integral Window $[Number \: of \: Samples]$','Interpreter','latex','FontSize',18)
-    title('$(b)$','Interpreter','latex','FontSize',18)
-%     ylim([2e-3 6e-3])
-%     ylim([0 0.3])
+    set(fig_handle, 'position', [right, bottom, width, height])
 
-    index_window = 1;
-%     yLim_min   = min([FOPDT_PIinput, plant_output],[],'all');
-%     yLim_max   = max([FOPDT_PIinput, plant_output],[],'all');
-%     yLim_Range = 0.1*(yLim_max-yLim_min);
+    axes_handle = subplot(1,3,1,'Parent',fig_handle);
+    axis_position = [85/width, 0.1567, 415.6/width, 0.7683];
+    hold(axes_handle,'on')
+    grid(axes_handle,'on')
+    for index_window = 1:number_of_window_lengths
+        plot(axes_handle,list_of_correlation_intervals,estimated_AVAR(:,index_window,index_ic),...
+            'Color',window_colors(index_window,:),'Linewidth',1.5,...
+            'DisplayName',window_labels{index_window})
+    end % NOTE: END FOR loop 'number_of_window_lengths'
+    legend(axes_handle,'Location','best','Interpreter','latex','FontSize',13)
+    set(axes_handle,'Position',axis_position,'XScale','log','Xtick',[1e0 1e2 1e4],'YScale','log','FontSize',13)
+    ylabel(axes_handle,'Allan Variance $[Unit^2]$','Interpreter','latex','FontSize',18)
+    xlabel(axes_handle,'Correlation Interval $[Number \: of \: Samples]$','Interpreter','latex','FontSize',18)
+    title(axes_handle,'$(a)$','Interpreter','latex','FontSize',18)
+
+    axes_handle = subplot(1,3,2,'Parent',fig_handle);
+    axis_position = [(85+85+415.584)/width, 0.1567, 415.6/width, 0.7683];
+    hold(axes_handle,'on')
+    grid(axes_handle,'on')
+    if any(is_P_window)
+        yline(axes_handle,area_of_AVAR(1,is_P_window,index_ic),'k--','Linewidth',1.5,'DisplayName','P');
+    end
+    if any(is_PI_window)
+        yline(axes_handle,area_of_AVAR(1,is_PI_window,index_ic),'r--','Linewidth',1.5,'DisplayName','PI');
+    end
+    if any(is_windowed)
+        plot(axes_handle,list_of_window_lengths(is_windowed),area_of_AVAR(1,is_windowed,index_ic),...
+            'g.-','Linewidth',1.5,'MarkerSize',15,'DisplayName','Windowed PI')
+    end
+    legend(axes_handle,'Interpreter','latex','Location','best','FontSize',13)
+    set(axes_handle,'Position',axis_position,'XScale','log','Xtick',[1e0 1e2 1e4],'FontSize',13)
+    ylabel(axes_handle,'Area of AVAR $[Unit^2]$','Interpreter','latex','FontSize',18)
+    xlabel(axes_handle,'Integral Window $[Number \: of \: Samples]$','Interpreter','latex','FontSize',18)
+    title(axes_handle,'$(b)$','Interpreter','latex','FontSize',18)
+
+    axes_handle = subplot(1,3,3,'Parent',fig_handle);
     axis_position = [(85+2*(85+415.584))/width, 0.1567, 415.6/width, 0.7683];
-    subplot(1,3,3)
-    hold on
-    grid on
-    plot(FOPDT_PItime,FOPDT_PIinput,'Color',[0.7 0.7 0.7],'Linewidth',2)
-    plot(FOPDT_PItime,mat_plant_output(:,1,index_ic),'k','Linewidth',1.2)
-    plot(FOPDT_PItime,mat_plant_output(:,number_of_window_lengths,index_ic),'r','Linewidth',1.2)
-    plot(FOPDT_PItime,mat_plant_output(:,index_window,index_ic),'g','Linewidth',1.2)
-    legend('Reference Input','Output @P','Output @PI',...
-        ['Output @$m_{i} =$ ' char(jf.format(list_of_window_lengths(index_window)))],...
-        'Location','best','Interpreter','latex','Fontsize',13)
-    set(gca,'Position',axis_position,'Fontsize',13)
-    ylabel('Amplitude $[Unit]$','Interpreter','latex','Fontsize',18)
-    xlabel('Time $[s]$','Interpreter','latex','Fontsize',18)
-    title('$(c)$','Interpreter','latex','FontSize',18)
-    % ylim([yLim_min-yLim_Range yLim_max+yLim_Range])
-    % xlim([2500 2550])
+    hold(axes_handle,'on')
+    grid(axes_handle,'on')
+    plot(axes_handle,time_vector,mat_reference_input(:,end,index_ic),...
+        'Color',[0.7 0.7 0.7],'Linewidth',2,'DisplayName','Reference Input')
+    for index_window = 1:number_of_window_lengths
+        plot(axes_handle,time_vector,mat_plant_output(:,index_window,index_ic),...
+            'Color',window_colors(index_window,:),'Linewidth',1.2,...
+            'DisplayName',['Output @' window_labels{index_window}])
+    end % NOTE: END FOR loop 'number_of_window_lengths'
+    legend(axes_handle,'Location','best','Interpreter','latex','Fontsize',13)
+    set(axes_handle,'Position',axis_position,'Fontsize',13)
+    ylabel(axes_handle,'Amplitude $[Unit]$','Interpreter','latex','Fontsize',18)
+    xlabel(axes_handle,'Time $[s]$','Interpreter','latex','Fontsize',18)
+    title(axes_handle,'$(c)$','Interpreter','latex','FontSize',18)
 end % NOTE: END FOR loop 'number_of_ICs'
+
+%% Functions follow
+function window_labels = fcn_INTERNAL_labelWindows(list_of_window_lengths)
+% Legend text of each window length: 0 is P, 1e30 is PI, others are windowed
+jf = java.text.DecimalFormat; % To add comma to numbers
+window_labels = cell(numel(list_of_window_lengths),1);
+for index_window = 1:numel(list_of_window_lengths)
+    if 0==list_of_window_lengths(index_window)
+        window_labels{index_window} = 'P';
+    elseif 1e30==list_of_window_lengths(index_window)
+        window_labels{index_window} = 'PI';
+    else
+        window_labels{index_window} = ...
+            ['$W_{PI}, m_{i} =$ ' char(jf.format(list_of_window_lengths(index_window)))];
+    end % NOTE: END IF statement
+end % NOTE: END FOR loop 'list_of_window_lengths'
+end % Ends fcn_INTERNAL_labelWindows
+
+function window_colors = fcn_INTERNAL_colorWindows(list_of_window_lengths)
+% Line color of each window length: P is black, PI is red, others differ
+window_colors = lines(numel(list_of_window_lengths));
+window_colors(0==list_of_window_lengths,:)    = repmat([0 0 0],sum(0==list_of_window_lengths),1);
+window_colors(1e30==list_of_window_lengths,:) = repmat([1 0 0],sum(1e30==list_of_window_lengths),1);
+end % Ends fcn_INTERNAL_colorWindows
