@@ -1,5 +1,5 @@
-# Work queue: AnalysisOfPID   (updated 2026-12-25)
-Next IDs: Q011 · S001 · W012 · D007 · T002 · B003 · L001 · R001
+# Work queue: AnalysisOfPID   (updated 2026-12-29)
+Next IDs: Q011 · S001 · W013 · D007 · T002 · B003 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -74,6 +74,7 @@ Next IDs: Q011 · S001 · W012 · D007 · T002 · B003 · L001 · R001
   7. Not changed, and why: the four main scripts and two short scripts keep their names, `gcf`/`gca` calls and positional style (a record of finished work; the names are cited by the figures' records). No file is deleted.
 
 ## Finished (newest first)
+- 2026-12-29 W012 (REQ_0_AllanVarianceRoot_W002) Checked this repo's row in the coordinating agent's overview; corrections are in the receipt. No code changed.
 - 2026-12-25 W011 (Q009 A) New script `Functions/script_AnalysisOfPID_averageNoiseDraws.m` averages the study's comparison over 100 draws of the noise. With random walk 0.002 no window is shown to beat PI control; with 0.01 windows do on average (up to 17% less area), but no single length stands out (saved-figures file, section 5.1). Guard: case 20010 of `script_test_AnalysisOfPID_mainScripts.m`.
 - 2026-12-25 W004 AllanVarianceClassLibrary is installed by the demo script (AVAR_2026_12_25b, Q010 A) and used in place of the two copies, which are in `Archive/`. Its values are identical to theirs. The two noise functions stay here, since the library does not have them; its `synthesize` functions were not compared with them.
 - 2026-12-25 W010 Four draft demos with explanation files and pictures, and the new function `fcn_AnalysisOfPID_simulateLoop` (the control loop in plain MATLAB, equal to the Simulink models). Sean's look at them is T001.
